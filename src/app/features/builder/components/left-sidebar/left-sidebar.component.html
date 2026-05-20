@@ -1,0 +1,82 @@
+<div class="sidebar-container">
+
+  <div class="sidebar-header">
+    <h3>Add Components</h3>
+    <p class="subtitle">Drag or click to add to canvas</p>
+  </div>
+
+  <!-- COMPONENTS LIST -->
+  <div class="components-list">
+    <div
+      class="component-item"
+      draggable="true"
+      (dragstart)="onDragStart($event, 'Section', 'assessment')"
+    >
+      <div class="comp-icon-wrapper section-icon">
+        <span class="material-icons">crop_din</span>
+      </div>
+      <div class="comp-details">
+        <div class="comp-title">Section</div>
+        <div class="comp-desc">Add a quiz/assessment section</div>
+      </div>
+    </div>
+
+    <div
+      class="component-item"
+      draggable="true"
+      (dragstart)="onDragStart($event, 'Group', 'group')"
+    >
+      <div class="comp-icon-wrapper group-icon">
+        <span class="material-icons">layers</span>
+      </div>
+      <div class="comp-details">
+        <div class="comp-title">Group</div>
+        <div class="comp-desc">Group sections for conditional routing</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW IT WORKS CARD -->
+  <div class="info-card">
+    <div class="info-header">
+      <span class="material-icons info-icon">info_outline</span>
+      <span>How it works:</span>
+    </div>
+    <ul class="info-list">
+      <li><strong>Add Sections</strong> & modules</li>
+      <li><strong>Use Groups:</strong> multiple sections where only one will be shown</li>
+      <li>Set conditions based on previous section scores</li>
+      <li>System automatically routes learners based on performance</li>
+    </ul>
+  </div>
+
+  <!-- EXAMPLE SECTION -->
+  <div class="example-section">
+    <h4>Example: SAT Adaptive Test</h4>
+    
+    <div class="example-card regular">
+      <div class="card-label">Math Module 1</div>
+      <div class="card-sub">Regular section</div>
+    </div>
+
+    <div class="example-card group">
+      <div class="card-label">Math Module 2 (Group)</div>
+      <div class="nested-cards">
+        <div class="nested-card">
+          <div class="card-label">Easy Version</div>
+          <div class="card-sub">If score &lt; 50%</div>
+        </div>
+        <div class="nested-card">
+          <div class="card-label">Advanced Version</div>
+          <div class="card-sub">If score &gt;= 50%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="example-card regular">
+      <div class="card-label">Reading & Comp Module 1</div>
+      <div class="card-sub">Regular section</div>
+    </div>
+  </div>
+
+</div>

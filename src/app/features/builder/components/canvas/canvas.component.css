@@ -1,0 +1,336 @@
+.canvas-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background-image:
+    linear-gradient(#eaebf0 1px, transparent 1px),
+    linear-gradient(90deg, #eaebf0 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.canvas-scroll-area {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.canvas-placeholder {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 18px;
+  color: #9ca3af;
+}
+
+/* ZOOM PANEL */
+.zoom-panel {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  background: white;
+  border: 1px solid #eaebf0;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.05);
+  z-index: 10;
+}
+
+.zoom-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1a1b25;
+  transition: background 0.2s;
+}
+
+.zoom-btn:hover {
+  background: #f4f5f8;
+}
+
+.zoom-text {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1a1b25;
+  padding: 0 12px;
+  border-left: 1px solid #eaebf0;
+  border-right: 1px solid #eaebf0;
+  min-width: 44px;
+  text-align: center;
+}
+
+/* NODES */
+.canvas-node {
+  position: absolute;
+  width: 250px;
+  height: 68px;
+  border-radius: 8px;
+  background: white;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  cursor: grab;
+  user-select: none;
+  transition: box-shadow 0.2s, border-color 0.2s;
+  pointer-events: auto;
+  box-sizing: border-box;
+}
+
+.canvas-node:hover {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+}
+
+.canvas-node:active {
+  cursor: grabbing;
+}
+
+/* NODE THEMES */
+.node-type-start {
+  border: 2px solid #10b981;
+  background: #ecfdf5;
+}
+
+.node-type-start .node-icon-wrapper {
+  background: #10b981;
+  color: white;
+}
+
+.node-type-start .node-label {
+  color: #10b981;
+  font-weight: 600;
+}
+
+.node-type-assessment {
+  border: 2px solid #3b82f6;
+}
+
+.node-type-assessment .node-icon-wrapper {
+  background: #eff6ff;
+  color: #3b82f6;
+  border: 1.5px solid #dbeafe;
+}
+
+.node-type-assessment .node-label {
+  color: #3b82f6;
+  font-weight: 600;
+}
+
+.node-type-group {
+  border: 2px solid #8b5cf6;
+  background: #faf5ff;
+}
+
+.node-type-group .node-icon-wrapper {
+  background: #8b5cf6;
+  color: white;
+}
+
+.node-type-group .node-label {
+  color: #8b5cf6;
+  font-weight: 600;
+}
+
+.node-type-end {
+  border: 2px solid #ef4444;
+  background: #fef2f2;
+}
+
+.node-type-end .node-icon-wrapper {
+  background: #ef4444;
+  color: white;
+}
+
+.node-type-end .node-label {
+  color: #ef4444;
+  font-weight: 600;
+}
+
+/* SELECTED NODE */
+.canvas-node.selected {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* LAYOUT INSIDE NODE */
+.node-layout {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 12px;
+  gap: 10px;
+  position: relative;
+}
+
+.node-icon-wrapper {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.node-icon-wrapper span {
+  font-size: 18px;
+}
+
+.node-info {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.node-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a1b25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.node-desc {
+  font-size: 11px;
+  color: #8c92a4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+
+.group-tag {
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  background: #f3e8ff;
+  color: #6b21a8;
+  padding: 2px 6px;
+  border-radius: 4px;
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+/* SVG CONNECTIONS */
+.connections-layer {
+  position: absolute;
+  width: 10000px;
+  height: 10000px;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+}
+
+.edge-line {
+  fill: none;
+  stroke-width: 2;
+  cursor: pointer;
+  transition: stroke-width 0.2s, stroke 0.2s;
+}
+
+.edge-line.solid-gray {
+  stroke: #8c92a4;
+}
+
+.edge-line.dashed-purple {
+  stroke: #a78bfa;
+  stroke-dasharray: 4 4;
+}
+
+.edge-line:hover, .edge-line.selected {
+  stroke-width: 3;
+  stroke: #2563eb;
+}
+
+/* CONNECTORS */
+.connector {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: white;
+  border: 1.5px solid #8c92a4;
+  border-radius: 50%;
+  cursor: pointer;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+  pointer-events: auto;
+}
+
+.connector:hover {
+  border-color: #2563eb;
+  transform: scale(1.2);
+}
+
+.connector.input {
+  top: -5px;
+  left: calc(50% - 5px);
+}
+
+.connector.output {
+  bottom: -5px;
+  left: calc(50% - 5px);
+}
+
+/* Group multi-outputs */
+.connector.output.group-out-left {
+  bottom: -5px;
+  left: calc(33% - 5px);
+}
+
+.connector.output.group-out-right {
+  bottom: -5px;
+  left: calc(66% - 5px);
+}
+
+.connector-dot {
+  width: 4px;
+  height: 4px;
+  background: #8c92a4;
+  border-radius: 50%;
+}
+
+.connector:hover .connector-dot {
+  background: #2563eb;
+}
+
+/* Inline label editing styling */
+.node-label-input {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a1b25;
+  border: 1.5px solid #2563eb;
+  border-radius: 4px;
+  padding: 2px 4px;
+  width: 95%;
+  box-sizing: border-box;
+  outline: none;
+  background: white;
+}
+
+/* Placeholder styling: light gray, italic font, subtle appearance */
+.node-label.placeholder-label {
+  color: #8c92a4 !important;
+  font-style: italic;
+  font-weight: 500;
+}
+
+/* Click to configure helper text */
+.node-click-helper {
+  font-size: 10px;
+  color: #a3aed0;
+  margin-top: 2px;
+  font-style: italic;
+}

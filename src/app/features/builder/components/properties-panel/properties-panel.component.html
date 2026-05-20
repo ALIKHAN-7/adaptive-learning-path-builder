@@ -1,0 +1,274 @@
+<div class="properties-container">
+
+  <!-- NODE IS SELECTED -->
+  <div *ngIf="selectedNode() as node; else emptyOrEdgeState">
+    
+    <div class="panel-header">
+      <div class="header-text-group">
+        <h3>Properties</h3>
+        <p class="type-subtitle capitalize">{{ node.type }} Node</p>
+      </div>
+      <button class="delete-btn" (click)="deleteNode(node.id)" *ngIf="!isStartNode(node)">
+        <span class="material-icons">delete_outline</span>
+      </button>
+    </div>
+
+    <!-- REACTIVE NODE FORM -->
+    <form [formGroup]="nodeForm">
+      <!-- LABEL -->
+      <div class="property-group">
+        <label>Label</label>
+        <input type="text" formControlName="label" placeholder="Node title" />
+      </div>
+
+      <!-- DESCRIPTION -->
+      <div class="property-group">
+        <label>Description</label>
+        <textarea rows="3" formControlName="description" placeholder="Node details or subtitle"></textarea>
+      </div>
+
+      <!-- SECTION DETAILS (IF NOT START/END/GROUP) -->
+      <div class="section-details-block" *ngIf="shouldShowSectionDetails(node)">
+        <h4 class="sub-title">Section Details</h4>
+        
+        <div class="details-row">
+          <div class="property-group flex-1">
+            <label>Questions</label>
+            <input type="number" formControlName="questionsCount" />
+          </div>
+
+          <div class="property-group flex-1">
+            <label>Duration (min)</label>
+            <input type="number" formControlName="approximateDurationMinutes" />
+          </div>
+        </div>
+
+        <div class="property-group" style="margin-top: 12px; margin-bottom: 16px;">
+          <label>Difficulty</label>
+          <select formControlName="difficulty">
+            <option value="">Select difficulty</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+
+        <!-- ASSESSMENT SPECIFIC DETAILS -->
+        <div class="details-row" *ngIf="node.type === 'assessment'">
+          <div class="property-group flex-1">
+            <label>Max Score</label>
+            <input type="number" formControlName="maxScore" />
+          </div>
+
+          <div class="property-group flex-1">
+            <label>Passing Score</label>
+            <input type="number" formControlName="passingScore" />
+          </div>
+        </div>
+      </div>
+    </form>
+
+    <!-- ASSIGNMENT CONDITIONS FOR INCOMING EDGES -->
+    <div class="conditions-block" *ngIf="!isStartNode(node)">
+      <div class="conditions-header-row">
+        <h4>Assignment Conditions</h4>
+        <button class="add-cond-btn" (click)="addCondition()">
+          <span class="material-icons" style="font-size: 14px; margin-right: 4px;">add</span> Add
+        </button>
+      </div>
+      <p class="conditions-sub">Rules routing to this node (Select connection lines for advanced multi-rule options)</p>
+
+      <!-- EMPTY STATE FOR CONDITIONS -->
+      <div class="no-conditions" *ngIf="incomingEdges().length === 0">
+        No incoming connections. Click "+ Add" or connect a node on the canvas to add.
+      </div>
+
+      <!-- CONDITIONS CARDS (Simple display/edit for first rule of each incoming edge) -->
+      <div class="condition-card" *ngFor="let edge of incomingEdges(); let i = index">
+        <div class="cond-card-header">
+          <span class="cond-title">Connection {{ i + 1 }}</span>
+          <button class="remove-cond-btn" (click)="removeEdgeCondition(edge.id)">
+            <span class="material-icons">close</span>
+          </button>
+        </div>
+
+        <div class="property-group">
+          <label>Source Node</label>
+          <select [value]="edge.sourceNodeId" (change)="updateIncomingEdgeSource(edge.id, $event)">
+            <option *ngFor="let n of allNodes()" [value]="n.id" [hidden]="n.id === node.id">{{ n.label }}</option>
+          </select>
+        </div>
+
+        <!-- Inline rule controls for the first rule in the edge -->
+        <div class="details-row" *ngIf="edge.conditions?.rules?.[0] as rule">
+          <div class="property-group flex-1">
+            <label>Operator</label>
+            <select [value]="rule.operator" (change)="updateIncomingEdgeRuleOperator(edge.id, $event)">
+              <option *ngFor="let op of operatorsList" [value]="op.value">{{ op.label }}</option>
+            </select>
+          </div>
+
+          <div class="property-group flex-1" *ngIf="rule.metric !== 'completion' && rule.metric !== 'passed' && rule.metric !== 'score_range' && rule.operator !== 'between'">
+            <label>Threshold</label>
+            <input type="number" [value]="rule.value" (input)="updateIncomingEdgeRuleValue(edge.id, $event)" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- EDGE/CONNECTION IS SELECTED -->
+  <ng-template #emptyOrEdgeState>
+    <div *ngIf="selectedEdge() as edge; else emptyState">
+      
+      <div class="panel-header">
+        <div class="header-text-group">
+          <h3>Connection</h3>
+          <p class="type-subtitle">Routing Edge</p>
+        </div>
+        <button class="delete-btn" (click)="removeEdgeCondition(edge.id)">
+          <span class="material-icons">delete_outline</span>
+        </button>
+      </div>
+
+      <!-- REACTIVE EDGE FORM -->
+      <form [formGroup]="edgeForm">
+        <!-- LABEL -->
+        <div class="property-group">
+          <label>Connection Label</label>
+          <input type="text" formControlName="label" placeholder="e.g. Score below passing" />
+        </div>
+
+        <!-- PRIORITY & DEFAULT FLAG -->
+        <div class="details-row">
+          <div class="property-group flex-1">
+            <label>Priority</label>
+            <input type="number" formControlName="priority" />
+          </div>
+
+          <div class="property-group flex-1 check-group">
+            <label class="checkbox-label">
+              <input type="checkbox" formControlName="isDefault" />
+              Default Route
+            </label>
+          </div>
+        </div>
+
+        <!-- RULES HEADER -->
+        <div class="conditions-block">
+          <div class="conditions-header-row">
+            <h4>Routing Rules</h4>
+            <button type="button" class="add-cond-btn" (click)="addRule()">
+              <span class="material-icons" style="font-size: 14px; margin-right: 4px;">add</span> Add Rule
+            </button>
+          </div>
+
+          <!-- OPERATOR SELECTOR (AND/OR) -->
+          <div class="property-group" *ngIf="rules.length > 1">
+            <label>Match Requirement</label>
+            <select formControlName="operator">
+              <option value="AND">ALL Rules Must Match (AND)</option>
+              <option value="OR">ANY Rule Must Match (OR)</option>
+            </select>
+          </div>
+
+          <!-- NO RULES STATE -->
+          <div class="no-conditions" *ngIf="rules.length === 0">
+            No rules configured. This connection will execute unconditionally.
+          </div>
+
+          <!-- DYNAMIC RULES ARRAY -->
+          <div formArrayName="rules">
+            <div class="condition-card" *ngFor="let ruleGroup of rules.controls; let rIdx = index" [formGroupName]="rIdx">
+              <div class="cond-card-header">
+                <span class="cond-title">Rule {{ rIdx + 1 }}</span>
+                <button type="button" class="remove-cond-btn" (click)="removeRule(rIdx)">
+                  <span class="material-icons">close</span>
+                </button>
+              </div>
+
+              <!-- Source node for rule evaluation -->
+              <div class="property-group">
+                <label>Evaluate Node</label>
+                <select formControlName="sourceNodeId">
+                  <option *ngFor="let n of allNodes()" [value]="n.id" [hidden]="n.id === edge.targetNodeId">{{ n.label }}</option>
+                </select>
+              </div>
+
+              <!-- Metric type -->
+              <div class="property-group">
+                <label>Metric</label>
+                <select formControlName="metric">
+                  <option *ngFor="let m of metricsList" [value]="m.value">{{ m.label }}</option>
+                </select>
+              </div>
+
+              <!-- Operator (hide if score_range since it's implicitly 'between') -->
+              <div class="property-group" *ngIf="ruleGroup.get('metric')?.value !== 'score_range'">
+                <label>Operator</label>
+                <select formControlName="operator">
+                  <option *ngFor="let op of operatorsList" [value]="op.value">{{ op.label }}</option>
+                </select>
+              </div>
+
+              <!-- Rule value inputs based on Metric/Operator -->
+              
+              <!-- Boolean toggle for completion / passed metrics -->
+              <div class="property-group check-group" *ngIf="ruleGroup.get('metric')?.value === 'completion' || ruleGroup.get('metric')?.value === 'passed'">
+                <label class="checkbox-label">
+                  <input type="checkbox" formControlName="value" />
+                  Expected Result (True / False)
+                </label>
+              </div>
+
+              <!-- Range min/max for score_range or between operator -->
+              <div class="details-row" *ngIf="ruleGroup.get('metric')?.value === 'score_range' || ruleGroup.get('operator')?.value === 'between'">
+                <div class="property-group flex-1">
+                  <label>Min Val</label>
+                  <input type="number" formControlName="rangeMin" />
+                </div>
+                <div class="property-group flex-1">
+                  <label>Max Val</label>
+                  <input type="number" formControlName="rangeMax" />
+                </div>
+              </div>
+
+              <div class="details-row" *ngIf="ruleGroup.get('metric')?.value === 'score_range' || ruleGroup.get('operator')?.value === 'between'">
+                <div class="property-group flex-1 check-group">
+                  <label class="checkbox-label">
+                    <input type="checkbox" formControlName="rangeMinInclusive" />
+                    Min Incl.
+                  </label>
+                </div>
+                <div class="property-group flex-1 check-group">
+                  <label class="checkbox-label">
+                    <input type="checkbox" formControlName="rangeMaxInclusive" />
+                    Max Incl.
+                  </label>
+                </div>
+              </div>
+
+              <!-- Generic value input for general numeric metrics (score, percentage, time spent) -->
+              <div class="property-group" *ngIf="ruleGroup.get('metric')?.value !== 'completion' && ruleGroup.get('metric')?.value !== 'passed' && ruleGroup.get('metric')?.value !== 'score_range' && ruleGroup.get('operator')?.value !== 'between'">
+                <label>Value</label>
+                <input type="number" formControlName="value" />
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </form>
+
+    </div>
+  </ng-template>
+
+  <!-- EMPTY STATE -->
+  <ng-template #emptyState>
+    <div class="empty-state">
+      <span class="material-icons empty-icon">touch_app</span>
+      <p>Select a node or connection on the canvas to configure properties</p>
+    </div>
+  </ng-template>
+
+</div>

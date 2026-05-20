@@ -1,0 +1,58 @@
+  <div class="builder-container">
+
+    <!-- HEADER -->
+    <header class="builder-header">
+        <div class="header-left">
+            <div class="logo-title">Adaptive Learning Path Builder</div>
+            <div class="logo-subtitle">Create conditional quiz flows with adaptive sections</div>
+        </div>
+
+        <div class="header-center">
+            <div class="mode-toggle">
+                <button class="toggle-btn active">Builder</button>
+                <button class="toggle-btn">
+                    <span class="material-icons" style="font-size: 16px; margin-right: 4px;">visibility</span>
+                    Preview
+                </button>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <button class="action-btn demo-btn" (click)="resetToDemoTemplate()">
+                <span class="material-icons" style="font-size: 16px; margin-right: 4px;">refresh</span>
+                Reset Demo
+            </button>
+            <button class="action-btn save-btn" (click)="saveLearningPath()" [disabled]="isSaving">
+                <span class="material-icons" style="font-size: 16px; margin-right: 4px;">
+                    {{ isSaving ? 'hourglass_empty' : (saveStatusText === 'Saved!' ? 'check_circle' : (saveStatusText === 'Error!' ? 'error' : 'save')) }}
+                </span>
+                {{ saveStatusText }}
+            </button>
+            <button class="action-btn publish-btn" (click)="saveLearningPath()">
+                <span class="material-icons" style="font-size: 16px; margin-right: 4px;">play_arrow</span>
+                Publish
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <div class="builder-layout">
+
+        <!-- LEFT PANEL -->
+        <aside class="left-panel">
+            <app-left-sidebar></app-left-sidebar>
+        </aside>
+
+        <!-- CENTER CANVAS -->
+        <main class="canvas-panel">
+            <app-canvas></app-canvas>
+        </main>
+
+        <!-- RIGHT PANEL -->
+        <aside class="properties-panel">
+            <app-properties-panel></app-properties-panel>
+        </aside>
+
+    </div>
+
+</div>

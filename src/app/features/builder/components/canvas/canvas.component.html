@@ -1,0 +1,126 @@
+<div
+  class="canvas-container"
+  (dragover)="onDragOver($event)"
+  (drop)="onDrop($event)"
+>
+
+  <!-- ZOOM CONTROLS -->
+  <div class="zoom-panel">
+    <button class="zoom-btn" (click)="zoomOut()">
+      <span class="material-icons">remove</span>
+    </button>
+    <div class="zoom-text">{{ getZoomPercentage() }}</div>
+    <button class="zoom-btn" (click)="zoomIn()">
+      <span class="material-icons">add</span>
+    </button>
+    <button class="zoom-btn" (click)="resetZoom()">
+      <span class="material-icons">fullscreen</span>
+    </button>
+  </div>
+
+  <div class="canvas-scroll-area" [style.transform]="'scale(' + canvasState().zoom + ')'" [style.transform-origin]="'0 0'">
+    <!-- SVG CONNECTIONS -->
+    <svg class="connections-layer">
+      <path
+        *ngFor="let edge of edges()"
+        [attr.d]="getConnectionPath(edge)"
+        [attr.class]="getEdgeClass(edge)"
+        (click)="selectEdge(edge); $event.stopPropagation()"
+      />
+    </svg>
+
+    <!-- PLACEHOLDER -->
+    <div
+      class="canvas-placeholder"
+      *ngIf="nodes().length === 0"
+    >
+      Drag content here
+    </div>
+
+    <!-- NODES -->
+    <div
+      *ngFor="let node of nodes()"
+      [attr.class]="getNodeClass(node)"
+      [style.left.px]="node.position.x"
+      [style.top.px]="node.position.y"
+      (mousedown)="startDragging($event, node)"
+      (click)="selectNode(node); $event.stopPropagation()"
+    >
+      <!-- INPUT CONNECTOR (TOP) -->
+      <div
+        *ngIf="!isStartNode(node)"
+        class="connector input"
+        (click)="completeConnection(node.id); $event.stopPropagation()"
+      >
+        <div class="connector-dot"></div>
+      </div>
+
+      <!-- OUTPUT CONNECTOR (BOTTOM) -->
+      <div
+        *ngIf="shouldShowOutput(node)"
+        class="connector output"
+        (click)="startConnection($event, node.id); $event.stopPropagation()"
+      >
+        <div class="connector-dot"></div>
+      </div>
+
+      <!-- DOUBLE OUTPUT CONNECTORS FOR GROUP -->
+      <ng-container *ngIf="isGroupNode(node)">
+        <div
+          class="connector output group-out-left"
+          (click)="startConnection($event, node.id); $event.stopPropagation()"
+        >
+          <div class="connector-dot"></div>
+        </div>
+        <div
+          class="connector output group-out-right"
+          (click)="startConnection($event, node.id); $event.stopPropagation()"
+        >
+          <div class="connector-dot"></div>
+        </div>
+      </ng-container>
+
+      <!-- NODE CONTENT LAYOUT -->
+      <div class="node-layout">
+        <div class="node-icon-wrapper">
+          <span class="material-icons">{{ getNodeMaterialIcon(node.type) }}</span>
+        </div>
+        <div class="node-info">
+          <!-- Double-click to rename node inline -->
+          <div 
+            *ngIf="editingNodeId() !== node.id; else editLabelInput"
+            class="node-label" 
+            [class.placeholder-label]="isPlaceholder(node.label)"
+            (dblclick)="startEditingLabel(node)"
+          >
+            {{ node.label }}
+          </div>
+          <ng-template #editLabelInput>
+            <input
+              #labelInput
+              class="node-label-input"
+              [value]="node.label"
+              (blur)="stopEditingLabel(node, labelInput.value)"
+              (keydown.enter)="stopEditingLabel(node, labelInput.value); $event.preventDefault()"
+              (keydown.escape)="cancelEditingLabel(); $event.stopPropagation()"
+              (click)="$event.stopPropagation()"
+              (mousedown)="$event.stopPropagation()"
+            />
+          </ng-template>
+
+          <div class="node-desc" *ngIf="node.type === 'assessment' && (node.config?.questionsCount || node.config?.approximateDurationMinutes)">
+            {{ node.config?.questionsCount || 0 }} questions • {{ node.config?.approximateDurationMinutes || 0 }} minutes
+          </div>
+          <div class="node-desc" *ngIf="node.type !== 'assessment' && node.description">
+            {{ node.description }}
+          </div>
+          <div class="node-click-helper" *ngIf="shouldShowClickHelper(node)">
+            Click to configure
+          </div>
+        </div>
+        <div class="group-tag" *ngIf="isGroupNode(node)">Group</div>
+      </div>
+    </div>
+  </div>
+
+</div>
